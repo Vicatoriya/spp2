@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Список задач</title>
+    <link href="https://www.google.com/search?q=https://fonts.googleapis.com/css2%3Ffamily%3DInter:wght%40400%3B500%3B600%26display%3Dswap" rel="stylesheet">
+    <style>
+      :root {
+        --primary-color: #4a90e2;
+        --secondary-color: #f0f4f8;
+        --text-color: #333;
+        --subtle-text-color: #666;
+        --card-bg: #fff;
+        --border-color: #e0e6ed;
+        --shadow-color: rgba(0, 0, 0, 0.05);
+        --pending-bg: #ffeaa7;
+        --pending-text: #6b5c32;
+        --in-progress-bg: #a29bfe;
+        --in-progress-text: #4834d4;
+        --completed-bg: #55efc4;
+        --completed-text: #006266;
+        --delete-color: #e74c3c;
+      }
+
+      body {
+        font-family: 'Inter', sans-serif;
+        background-color: var(--secondary-color);
+        margin: 0;
+        padding: 40px;
+        color: var(--text-color);
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        min-height: 100vh;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 700px;
+      }
+
+      h1, h2 {
+        text-align: center;
+        font-weight: 600;
+        color: var(--text-color);
+      }
+
+      .card {
+        background: var(--card-bg);
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 8px 24px var(--shadow-color);
+        margin-bottom: 25px;
+      }
+
+      form {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      input, select, button {
+        padding: 12px 15px;
+        border-radius: 8px;
+        border: 1px solid var(--border-color);
+        font-size: 16px;
+        font-family: 'Inter', sans-serif;
+      }
+
+      input:focus, select:focus, button:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.2);
+      }
+
+      button {
+        background-color: var(--primary-color);
+        color: white;
+        border: none;
+        cursor: pointer;
+        font-weight: 500;
+        transition: background-color 0.3s ease, transform 0.2s ease;
+      }
+
+      button:hover {
+        background-color: #3b7ad1;
+        transform: translateY(-2px);
+      }
+
+      button.delete-button {
+        background-color: var(--delete-color);
+        width: auto;
+      }
+      
+      button.delete-button:hover {
+        background-color: #c0392b;
+      }
+
+      .task-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+
+      .task-item {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        background-color: var(--card-bg);
+        border: 1px solid var(--border-color);
+        padding: 20px;
+        border-radius: 12px;
+        margin-bottom: 15px;
+        box-shadow: 0 4px 12px var(--shadow-color);
+      }
+
+      .task-details {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .task-title {
+        font-weight: 600;
+        font-size: 1.25em;
+      }
+
+      .task-meta {
+        color: var(--subtle-text-color);
+        font-size: 0.9em;
+      }
+
+      .status-badge {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 0.9em;
+        font-weight: 500;
+        text-transform: capitalize;
+      }
+
+      .status-badge.pending {
+        background-color: var(--pending-bg);
+        color: var(--pending-text);
+      }
+
+      .status-badge.in-progress {
+        background-color: var(--in-progress-bg);
+        color: var(--in-progress-text);
+      }
+
+      .status-badge.completed {
+        background-color: var(--completed-bg);
+        color: var(--completed-text);
+      }
+
+      .attachment a {
+        color: var(--primary-color);
+        text-decoration: none;
+        font-weight: 500;
+      }
+
+      .attachment a:hover {
+        text-decoration: underline;
+      }
+
+      .filter-form {
+        flex-direction: row;
+        align-items: center;
+      }
+
+      .filter-form select {
+        flex-grow: 1;
+      }
+
+      .file-buttons-container {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .file-buttons-container .icon-button {
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+      }
+
+      .icon-button.upload-icon {
+        background-color: #2ecc71;
+      }
+
+      .icon-button.upload-icon:hover {
+        background-color: #27ae60;
+      }
+
+      .icon-button.delete-icon {
+        background-color: #e74c3c;
+      }
+
+      .icon-button.delete-icon:hover {
+        background-color: #c0392b;
+      }
+
+      .icon-button svg {
+        width: 20px;
+        height: 20px;
+        fill: white;
+      }
+
+      .file-form-group {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 10px;
+      }
+    </style>
+  </head>
+  <body>
+
+    <div class="container">
+      <h1>Список задач</h1>
+
+      <div class="card">
+        <h2>Добавить новую задачу</h2>
+        <form action="/tasks" method="POST" enctype="multipart/form-data">
+          <input type="text" name="title" placeholder="Заголовок задачи" required>
+          <input type="date" name="dueDate" placeholder="Ожидаемая дата завершения">
+          <select name="status">
+            <option value="pending">Ожидает</option>
+            <option value="in-progress">В процессе</option>
+            <option value="completed">Выполнена</option>
+          </select>
+          <label for="attachment" style="font-size: 0.9em; color: var(--subtle-text-color);">Прикрепить файл</label>
+          <input type="file" name="attachment" id="attachment">
+          <button type="submit">Добавить задачу</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Фильтр задач</h2>
+        <form class="filter-form" action="/filter" method="POST">
+          <select name="status">
+            <option value="all" <%= currentFilter === 'all' ? 'selected' : '' %>>Все</option>
+            <option value="pending" <%= currentFilter === 'pending' ? 'selected' : '' %>>Ожидают</option>
+            <option value="in-progress" <%= currentFilter === 'in-progress' ? 'selected' : '' %>>В процессе</option>
+            <option value="completed" <%= currentFilter === 'completed' ? 'selected' : '' %>>Выполнена</option>
+          </select>
+          <button type="submit">Применить</button>
+        </form>
+      </div>
+
+      <h2>Список задач</h2>
+      <ul class="task-list">
+        <% if (tasks.length > 0) { %>
+        <% tasks.forEach(task => { %>
+        <li class="task-item">
+          <div class="task-details">
+            <span class="task-title"><%= task.title %></span>
+            <span class="status-badge <%= task.status %>">
+              <% if (task.status === 'pending') { %>
+              Ожидает
+              <% } else if (task.status === 'in-progress') { %>
+              В процессе
+              <% } else if (task.status === 'completed') { %>
+              Выполнена
+              <% } %>
+            </span>
+          </div>
+          <div>
+            <p class="task-meta">Ожидаемая дата: <%= task.dueDate %></p>
+            <% if (task.attachment) { %>
+            <p class="attachment task-meta">Прикрепленный файл: <a href="/uploads/<%= encodeURIComponent(task.attachment) %>" target="_blank"><%= task.attachment %></a></p>
+            <% } %>
+          </div>
+
+          <form action="/tasks/<%= task.id %>/update" method="POST">
+            <div style="display: flex; gap: 10px;">
+              <select name="status">
+                <option value="pending" <%= task.status === 'pending' ? 'selected' : '' %>>Ожидает</option>
+                <option value="in-progress" <%= task.status === 'in-progress' ? 'selected' : '' %>>В процессе</option>
+                <option value="completed" <%= task.status === 'completed' ? 'selected' : '' %>>Выполнена</option>
+              </select>
+              <input type="date" name="dueDate" value="<%= task.dueDate %>">
+              <button type="submit">Обновить</sbutton>
+            </div>
+          </form>
+
+          <label style="font-size: 0.9em; color: var(--subtle-text-color);">
+            <% if (task.attachment) { %>Обновить файл: <% } else { %>Прикрепить файл: <% } %>
+          </label>
+          <div>
+            <form action="/tasks/<%= task.id %>/file" method="POST" enctype="multipart/form-data" class="file-form-group">
+              <input type="file" name="attachment" id="file-<%= task.id %>" <% if (!task.attachment) { %>required<% } %> style="flex-grow: 1;">
+              <button type="submit" name="action" value="update" class="icon-button upload-icon" title="Сохранить файл">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><title>upload</title><path d="M12,2A10,10,0,1,0,22,12,10,10,0,0,0,12,2Zm3.7,11.3a1,1,0,0,1-1.4,1.4L13,13.4V19a1,1,0,0,1-2,0V13.4l-1.3,1.3a1,1,0,0,1-1.4-1.4L12,7.6Z"/></svg>
+              </button>
+              <% if (task.attachment) { %>
+                <button type="submit" name="action" value="delete" class="icon-button delete-icon" title="Удалить файл">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><title>delete</title><path d="M10,18a1,1,0,0,0,1-1V12a1,1,0,0,0-2,0v5A1,1,0,0,0,10,18Zm4,0a1,1,0,0,0,1-1V12a1,1,0,0,0-2,0v5A1,1,0,0,0,14,18ZM17,7a1,1,0,0,0-1-1H8A1,1,0,0,0,7,7V20a1,1,0,0,0,1,1h8a1,1,0,0,0,1-1V7Zm4-3H17V3a1,1,0,0,0-1-1H8A1,1,0,0,0,7,3V4H3A1,1,0,0,0,3,6H4V20a3,3,0,0,0,3,3H17a3,3,0,0,0,3-3V6h1a1,1,0,0,0,0-2Z"/></svg>
+                </button>
+              <% } %>
+            </form>
+          </div>
+
+          <form action="/tasks/<%= task.id %>/delete" method="POST" style="align-self: flex-end;">
+            <button type="submit" class="delete-button">Удалить задачу</button>
+          </form>
+        </li>
+        <% }); %>
+        <% } else { %>
+          <p style="text-align: center; color: var(--subtle-text-color);">Нет задач для отображения.</p>
+        <% } %>
+      </ul>
+    </div>
+  </body>
+</html>
