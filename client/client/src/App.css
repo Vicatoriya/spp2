@@ -1,0 +1,207 @@
+:root {
+  --primary-color: #4a90e2;
+  --secondary-color: #f0f4f8;
+  --text-color: #333;
+  --subtle-text-color: #666;
+  --card-bg: #fff;
+  --border-color: #e0e6ed;
+  --shadow-color: rgba(0, 0, 0, 0.05);
+  --pending-bg: #ffeaa7;
+  --pending-text: #6b5c32;
+  --in-progress-bg: #a29bfe;
+  --in-progress-text: #4834d4;
+  --completed-bg: #55efc4;
+  --completed-text: #006266;
+  --delete-color: #e74c3c;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: var(--secondary-color);
+  margin: 0;
+  padding: 40px;
+  color: var(--text-color);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100vh;
+}
+
+.container {
+  width: 700px;
+}
+
+h1, h2 {
+  text-align: center;
+  font-weight: 600;
+  color: var(--text-color);
+}
+
+.card {
+  background: var(--card-bg);
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px var(--shadow-color);
+  margin-bottom: 25px;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+input, select, button {
+  padding: 12px 15px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  font-size: 16px;
+  font-family: 'Inter', sans-serif;
+}
+
+input:focus, select:focus, button:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.2);
+}
+
+button {
+  background-color: var(--primary-color);
+  color: white;
+  border: none;
+  cursor: pointer;
+  font-weight: 500;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+button:hover {
+  background-color: #3b7ad1;
+  transform: translateY(-2px);
+}
+
+button.delete-button {
+  background-color: var(--delete-color);
+  width: auto;
+}
+
+button.delete-button:hover {
+  background-color: #c0392b;
+}
+
+.task-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.task-item {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-color);
+  padding: 20px;
+  border-radius: 12px;
+  margin-bottom: 15px;
+  box-shadow: 0 4px 12px var(--shadow-color);
+}
+
+.task-details {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.task-title {
+  font-weight: 600;
+  font-size: 1.25em;
+}
+
+.task-meta {
+  color: var(--subtle-text-color);
+  font-size: 0.9em;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 0.9em;
+  font-weight: 500;
+  text-transform: capitalize;
+}
+
+.status-badge.pending {
+  background-color: var(--pending-bg);
+  color: var(--pending-text);
+}
+
+.status-badge.in-progress {
+  background-color: var(--in-progress-bg);
+  color: var(--in-progress-text);
+}
+
+.status-badge.completed {
+  background-color: var(--completed-bg);
+  color: var(--completed-text);
+}
+
+.attachment a {
+  color: var(--primary-color);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.attachment a:hover {
+  text-decoration: underline;
+}
+
+.filter-form {
+  flex-direction: row;
+  align-items: center;
+}
+
+.filter-form select {
+  flex-grow: 1;
+}
+
+.file-buttons-container {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.icon-button {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.icon-button.upload-icon {
+  background-color: #2ecc71;
+}
+
+.icon-button.upload-icon:hover {
+  background-color: #27ae60;
+}
+
+.icon-button.delete-icon {
+  background-color: #e74c3c;
+}
+
+.icon-button.delete-icon:hover {
+  background-color: #c0392b;
+}
+
+.icon-button svg {
+  width: 20px;
+  height: 20px;
+  fill: white;
+}
