@@ -205,3 +205,191 @@ button.delete-button:hover {
   height: 20px;
   fill: white;
 }
+
+/* App.css */
+.login-container {
+  max-width: 400px;
+  margin: 100px auto;
+  padding: 2rem;
+  border: 1px solid #ccc;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.login-form input {
+  padding: 0.5rem;
+}
+
+button {
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+}
+
+.error {
+  color: red;
+}
+
+.link-button {
+  background: none;
+  border: none;
+  color: #007bff;
+  text-decoration: underline;
+  cursor: pointer;
+  font-size: 1em;
+  padding: 0;
+}
+.link-button:hover {
+  color: #0056b3;
+}
+/* ========================= */
+/* 🌟 AUTH PAGE STYLING (широкая форма) */
+/* ========================= */
+
+.auth-container {
+  width: 450px; /* увеличили ширину */
+  margin: 100px auto;
+  background: var(--card-bg);
+  padding: 3rem 2.5rem; /* чуть больше внутреннего пространства */
+  border-radius: 16px;
+  box-shadow: 0 12px 30px var(--shadow-color);
+  text-align: center;
+  animation: fadeIn 0.4s ease-in-out;
+}
+
+.auth-container h2 {
+  margin-bottom: 1.5rem;
+  color: var(--primary-color);
+  font-weight: 600;
+  font-size: 1.6rem;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  text-align: left;
+}
+
+.auth-form label {
+  display: flex;
+  flex-direction: column;
+  font-weight: 500;
+  color: var(--subtle-text-color);
+  font-size: 0.95rem;
+}
+
+.auth-form input {
+  margin-top: 6px;
+  padding: 0.9rem 1.2rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  background-color: #fafafa;
+  font-size: 1rem;
+  transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+}
+
+.auth-form input:focus {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.2);
+  background-color: white;
+}
+
+.auth-form button {
+  margin-top: 10px;
+  padding: 1rem 1.5rem;
+  border: none;
+  border-radius: 10px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: white;
+  background-color: var(--primary-color);
+  cursor: pointer;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.auth-form button:hover {
+  background-color: #3b7ad1;
+  transform: translateY(-2px);
+}
+
+.auth-form .error {
+  color: var(--delete-color);
+  font-size: 0.9rem;
+  margin-top: -5px;
+}
+
+.auth-form .success {
+  color: var(--completed-text);
+  font-size: 0.9rem;
+  margin-top: -5px;
+}
+
+.auth-switch {
+  margin-top: 1.5rem;
+  text-align: center;
+  color: var(--subtle-text-color);
+  font-size: 0.95rem;
+}
+
+.auth-switch .link-button {
+  color: var(--primary-color);
+  text-decoration: none;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  background: none;
+  padding: 0;
+}
+
+.auth-switch .link-button:hover {
+  text-decoration: underline;
+}
+
+/* Анимация появления */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 600;
+  color: var(--text-color);
+}
+
+.logout-button {
+  padding: 0.5rem 1rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  border: none;
+  border-radius: 8px;
+  background-color: var(--delete-color);
+  color: white;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.logout-button:hover {
+  background-color: #c0392b;
+  transform: translateY(-1px);
+}

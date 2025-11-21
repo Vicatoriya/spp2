@@ -1,59 +1,104 @@
 const API_URL = "http://localhost:3000";
 
-// Получить список задач
-export const fetchTasks = async () => {
-  const res = await fetch(`${API_URL}/tasks`);
-  if (!res.ok) throw new Error("Ошибка при загрузке задач");
+export const login = async (username, password) => {
+  const res = await fetch(`${API_URL}/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: "include",
+    body: JSON.stringify({ username, password }),
+  });
+  if (!res.ok) throw new Error(await res.text());
   return res.json();
 };
 
-// Создать задачу (с несколькими файлами)
+export const logout = async () => {
+  const res = await fetch(`${API_URL}/logout`, {
+    method: "POST",
+    credentials: "include",
+  });
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+};
+
+export const fetchTasks = async () => {
+  const res = await fetch(`${API_URL}/tasks`, {
+    credentials: "include",
+  });
+  if (res.status === 401) throw new Error("Unauthorized");
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+};
 
 export const createTask = async (formData) => {
   const res = await fetch(`${API_URL}/tasks`, {
     method: "POST",
-    body: formData, // FormData с ключами: title, dueDate, status, attachments[]
+    body: formData,
+    credentials: "include",
   });
-
-  if (!res.ok) {
-    const text = await res.text(); // получаем текст ошибки с сервера
-    throw new Error("Ошибка при создании задачи: " + text);
-  }
-
+  if (res.status === 401) throw new Error("Unauthorized");
+  if (!res.ok) throw new Error(await res.text());
   return res.json();
 };
 
-// Обновить данные задачи (только текстовые поля)
 export const updateTask = async (id, data) => {
   const res = await fetch(`${API_URL}/tasks/${id}`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
+    credentials: "include",
   });
-  if (!res.ok) throw new Error("Ошибка при обновлении задачи");
+  if (res.status === 401) throw new Error("Unauthorized");
+  if (!res.ok) throw new Error(await res.text());
   return res.json();
 };
 
-// Удалить задачу
 export const deleteTask = async (id) => {
-  const res = await fetch(`${API_URL}/tasks/${id}`, { method: "DELETE" });
-  if (!res.ok) throw new Error("Ошибка при удалении задачи");
+  const res = await fetch(`${API_URL}/tasks/${id}`, {
+    method: "DELETE",
+    credentials: "include",
+  });
+  if (res.status === 401) throw new Error("Unauthorized");
+  if (!res.ok) throw new Error(await res.text());
 };
 
-// Добавить или удалить файлы у задачи
-export const updateTaskFiles = async (id, payload, method = "PUT") => {
-  let url = `${API_URL}/tasks/${id}/files`;
-  const options = { method };
+export const fetchTaskFiles = async (taskId) => {
+  const res = await fetch(`${API_URL}/tasks/${taskId}/files`, {
+    credentials: "include",
+  });
+  if (res.status === 401) throw new Error("Unauthorized");
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+};
 
-  if (method === "PUT") {
-    // payload — FormData с несколькими файлами
-    options.body = payload;
-  } else if (method === "DELETE") {
-    // payload — имя файла
-    url = `${API_URL}/tasks/${id}/files/${encodeURIComponent(payload)}`;
-  }
+export const addTaskFiles = async (taskId, files) => {
+  const formData = new FormData();
+  files.forEach(f => formData.append("attachments", f));
+  const res = await fetch(`${API_URL}/tasks/${taskId}/files`, {
+    method: "POST",
+    body: formData,
+    credentials: "include",
+  });
+  if (res.status === 401) throw new Error("Unauthorized");
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+};
 
-  const res = await fetch(url, options);
-  if (!res.ok) throw new Error("Ошибка при обновлении файлов");
-  return res.status !== 204 ? res.json() : null;
+export const deleteTaskFile = async (taskId, fileName) => {
+  const res = await fetch(`${API_URL}/tasks/${taskId}/files/${encodeURIComponent(fileName)}`, {
+    method: "DELETE",
+    credentials: "include",
+  });
+  if (res.status === 401) throw new Error("Unauthorized");
+  if (!res.ok) throw new Error(await res.text());
+};
+
+export const register = async (username, password) => {
+  const res = await fetch(`${API_URL}/register`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username, password }),
+    credentials: "include",
+  });
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
 };

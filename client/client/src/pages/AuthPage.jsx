@@ -24,10 +24,10 @@ export default function AuthPage({ onLogin }) {
           return;
         }
         await register(username, password);
-        onLogin();
+        onLogin()
       }
     } catch (err) {
-      setError(isLoginMode ? "Неверный логин или пароль" : "Ошибка при регистрации");
+      setError(isLoginMode ? "Неверный логин или пароль" : "Пользователь с таким именем уже зарегестрирован");
     }
   };
 
