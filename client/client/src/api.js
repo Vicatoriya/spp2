@@ -1,4 +1,19 @@
+import { io } from "socket.io-client";
+
 const API_URL = "http://localhost:3000";
+
+let socket;
+
+export const connectSocket = async () => {
+  socket = io(API_URL, {
+    withCredentials: true,
+  });
+
+  return new Promise((resolve, reject) => {
+    socket.on("connect", () => resolve(socket));
+    socket.on("connect_error", (err) => reject(err));
+  });
+};
 
 export const login = async (username, password) => {
   const res = await fetch(`${API_URL}/login`, {
@@ -8,7 +23,10 @@ export const login = async (username, password) => {
     body: JSON.stringify({ username, password }),
   });
   if (!res.ok) throw new Error(await res.text());
-  return res.json();
+  const data = await res.json();
+  connectSocket();
+
+  return data;
 };
 
 export const logout = async () => {
@@ -17,79 +35,8 @@ export const logout = async () => {
     credentials: "include",
   });
   if (!res.ok) throw new Error(await res.text());
+  if (socket) socket.disconnect();
   return res.json();
-};
-
-export const fetchTasks = async () => {
-  const res = await fetch(`${API_URL}/tasks`, {
-    credentials: "include",
-  });
-  if (res.status === 401) throw new Error("Unauthorized");
-  if (!res.ok) throw new Error(await res.text());
-  return res.json();
-};
-
-export const createTask = async (formData) => {
-  const res = await fetch(`${API_URL}/tasks`, {
-    method: "POST",
-    body: formData,
-    credentials: "include",
-  });
-  if (res.status === 401) throw new Error("Unauthorized");
-  if (!res.ok) throw new Error(await res.text());
-  return res.json();
-};
-
-export const updateTask = async (id, data) => {
-  const res = await fetch(`${API_URL}/tasks/${id}`, {
-    method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
-    credentials: "include",
-  });
-  if (res.status === 401) throw new Error("Unauthorized");
-  if (!res.ok) throw new Error(await res.text());
-  return res.json();
-};
-
-export const deleteTask = async (id) => {
-  const res = await fetch(`${API_URL}/tasks/${id}`, {
-    method: "DELETE",
-    credentials: "include",
-  });
-  if (res.status === 401) throw new Error("Unauthorized");
-  if (!res.ok) throw new Error(await res.text());
-};
-
-export const fetchTaskFiles = async (taskId) => {
-  const res = await fetch(`${API_URL}/tasks/${taskId}/files`, {
-    credentials: "include",
-  });
-  if (res.status === 401) throw new Error("Unauthorized");
-  if (!res.ok) throw new Error(await res.text());
-  return res.json();
-};
-
-export const addTaskFiles = async (taskId, files) => {
-  const formData = new FormData();
-  files.forEach(f => formData.append("attachments", f));
-  const res = await fetch(`${API_URL}/tasks/${taskId}/files`, {
-    method: "POST",
-    body: formData,
-    credentials: "include",
-  });
-  if (res.status === 401) throw new Error("Unauthorized");
-  if (!res.ok) throw new Error(await res.text());
-  return res.json();
-};
-
-export const deleteTaskFile = async (taskId, fileName) => {
-  const res = await fetch(`${API_URL}/tasks/${taskId}/files/${encodeURIComponent(fileName)}`, {
-    method: "DELETE",
-    credentials: "include",
-  });
-  if (res.status === 401) throw new Error("Unauthorized");
-  if (!res.ok) throw new Error(await res.text());
 };
 
 export const register = async (username, password) => {
@@ -101,4 +48,60 @@ export const register = async (username, password) => {
   });
   if (!res.ok) throw new Error(await res.text());
   return res.json();
+};
+
+export const fetchTasks = (status = "all") => {
+  console.log('fetch')
+  return new Promise((resolve) => {
+    socket.emit("getTasks", status);
+    socket.once("tasks", (tasks) => resolve(tasks));
+  });
+};
+
+export const updateTask = (id, updates) => {
+  return new Promise((resolve, reject) => {
+    socket.emit("updateTask", id, updates);
+    socket.once("taskUpdated", (task) => resolve(task));
+    socket.once("error", (err) => reject(err));
+  });
+};
+
+export const deleteTask = (id) => {
+  return new Promise((resolve, reject) => {
+    socket.emit("deleteTask", id);
+    socket.once("taskDeleted", (deletedId) => resolve(deletedId));
+    socket.once("error", (err) => reject(err));
+  });
+};
+
+export const fetchTaskFiles = (taskId) => {
+  return new Promise((resolve, reject) => {
+    socket.emit("getFiles", taskId);
+    socket.once("files", (files) => resolve(files));
+    socket.once("error", (err) => reject(err));
+  });
+};
+
+export const deleteTaskFile = (taskId, filename) => {
+  return new Promise((resolve, reject) => {
+    socket.emit("deleteFile", taskId, filename);
+    socket.once("filesUpdated", ({ attachments }) => resolve(attachments));
+    socket.once("error", (err) => reject(err));
+  });
+};
+
+export const createTask = (taskData) => {
+  return new Promise((resolve, reject) => {
+    socket.emit("createTaskWithFiles", taskData);
+    socket.once("taskCreated", (task) => resolve(task));
+    socket.once("error", (err) => reject(err));
+  });
+};
+
+export const addTaskFiles = (taskId, files) => {
+  return new Promise((resolve, reject) => {
+    socket.emit("addFilesToTask", taskId, files);
+    socket.once("filesUpdated", ({ attachments }) => resolve(attachments));
+    socket.once("error", (err) => reject(err));
+  });
 };

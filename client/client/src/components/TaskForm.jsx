@@ -20,23 +20,36 @@ export default function TaskForm({ onSubmit }) {
     setAttachments((prev) => prev.filter((f) => f.name !== fileName));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!title.trim()) return;
 
-    const formData = new FormData();
-    formData.append("title", title);
-    formData.append("dueDate", dueDate);
-    formData.append("status", status);
-    attachments.forEach((file) => formData.append("attachments", file));
+    const filesToSend = await Promise.all(
+      attachments.map(file => 
+        new Promise(resolve => {
+          const reader = new FileReader();
+          reader.onload = () => resolve({ 
+            name: file.name, 
+            content: reader.result.split(",")[1]
+          });
+          reader.readAsDataURL(file);
+        })
+      )
+    );
+    const taskData = { title, dueDate, status, files: filesToSend };
 
-    onSubmit(formData);
+    try {
+      await onSubmit(taskData);
+    } catch (err) {
+      console.error(err);
+    }
 
     setTitle("");
     setDueDate("");
     setStatus("pending");
     setAttachments([]);
   };
+
 
   return (
     <form

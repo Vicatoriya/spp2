@@ -1,4 +1,3 @@
-// src/pages/TasksPage.jsx
 import { useEffect, useState } from 'react';
 import { fetchTasks, createTask, updateTask, deleteTask, addTaskFiles, deleteTaskFile, logout } from '../api';
 import TaskForm from '../components/TaskForm';
@@ -29,7 +28,7 @@ export default function TasksPage({ onLogout }) {
 
   const filteredTasks = tasks.filter(task =>
     filter === 'all' ? true : task.status === filter
-  );
+  ); 
 
   const handleCreate = async (formData) => {
     try {
@@ -58,18 +57,35 @@ export default function TasksPage({ onLogout }) {
     }
   };
 
-  const handleFileUpdate = async (taskId, action, payload) => {
-    try {
-      if (action === 'update') {
-        await addTaskFiles(taskId, payload);
-      } else if (action === 'delete') {
-        await deleteTaskFile(taskId, payload);
-      }
-      await loadTasks();
-    } catch (err) {
-      if (err.message === "Unauthorized") onLogout();
+const handleFileUpdate = async (taskId, action, payload) => {
+  try {
+    if (action === "update") {
+      const base64Files = await Promise.all(
+        payload.map(file => {
+          return new Promise(resolve => {
+            const reader = new FileReader();
+            reader.onload = () =>
+              resolve({
+                name: file.name,
+                content: reader.result.split(",")[1],
+              });
+            reader.readAsDataURL(file);
+          });
+        })
+      );
+
+      await addTaskFiles(taskId, base64Files);
+    } 
+    else if (action === "delete") {
+      await deleteTaskFile(taskId, payload);
     }
-  };
+
+    await loadTasks();
+  } catch (err) {
+    if (err.message === "Unauthorized") onLogout();
+  }
+};
+
 
   const handleLogout = async () => {
     await logout();
