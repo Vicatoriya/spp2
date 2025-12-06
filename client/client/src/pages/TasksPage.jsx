@@ -14,11 +14,7 @@ export default function TasksPage({ onLogout }) {
       const data = await fetchTasks();
       setTasks(data.map(t => ({ ...t, attachments: t.attachments || [] })));
     } catch (err) {
-      if (err.message === "Unauthorized") {
-        onLogout();
-      } else {
-        setError("Ошибка загрузки задач");
-      }
+      setError("Ошибка загрузки задач");
     }
   };
 
@@ -35,7 +31,7 @@ export default function TasksPage({ onLogout }) {
       const newTask = await createTask(formData);
       setTasks(prev => [...prev, { ...newTask, attachments: newTask.attachments || [] }]);
     } catch (err) {
-      if (err.message === "Unauthorized") onLogout();
+      console.error(err);
     }
   };
 
@@ -44,7 +40,7 @@ export default function TasksPage({ onLogout }) {
       const updatedTask = await updateTask(id, data);
       setTasks(prev => prev.map(t => t.id === id ? { ...updatedTask, attachments: updatedTask.attachments || [] } : t));
     } catch (err) {
-      if (err.message === "Unauthorized") onLogout();
+      console.error(err);
     }
   };
 
@@ -53,43 +49,45 @@ export default function TasksPage({ onLogout }) {
       await deleteTask(id);
       setTasks(prev => prev.filter(t => t.id !== id));
     } catch (err) {
-      if (err.message === "Unauthorized") onLogout();
+      console.error(err);
     }
   };
 
-const handleFileUpdate = async (taskId, action, payload) => {
-  try {
-    if (action === "update") {
-      const base64Files = await Promise.all(
-        payload.map(file => {
-          return new Promise(resolve => {
-            const reader = new FileReader();
-            reader.onload = () =>
-              resolve({
-                name: file.name,
-                content: reader.result.split(",")[1],
-              });
-            reader.readAsDataURL(file);
-          });
-        })
-      );
-
-      await addTaskFiles(taskId, base64Files);
-    } 
-    else if (action === "delete") {
-      await deleteTaskFile(taskId, payload);
+  const handleFileUpdate = async (taskId, action, payload) => {
+    try {
+      if (action === "update") {
+        const base64Files = await Promise.all(
+          payload.map(file => {
+            return new Promise(resolve => {
+              const reader = new FileReader();
+              reader.onload = () =>
+                resolve({
+                  name: file.name,
+                  content: reader.result.split(",")[1],
+                });
+              reader.readAsDataURL(file);
+            });
+          })
+        );
+        await addTaskFiles(taskId, base64Files);
+      } 
+      else if (action === "delete") {
+        await deleteTaskFile(taskId, payload);
+      }
+      await loadTasks();
+    } catch (err) {
+      console.error(err);
     }
-
-    await loadTasks();
-  } catch (err) {
-    if (err.message === "Unauthorized") onLogout();
-  }
-};
-
+  };
 
   const handleLogout = async () => {
-    await logout();
-    onLogout();
+    try {
+        await logout();
+    } catch(e) {
+        console.error(e)
+    } finally {
+        onLogout();
+    }
   };
 
   return (

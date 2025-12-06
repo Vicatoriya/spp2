@@ -1,107 +1,165 @@
-import { io } from "socket.io-client";
+const API_URL = "http://localhost:3000/graphql";
 
-const API_URL = "http://localhost:3000";
+const triggerLogout = () => {
+  window.dispatchEvent(new Event("auth:logout"));
+};
 
-let socket;
 
-export const connectSocket = async () => {
-  socket = io(API_URL, {
-    withCredentials: true,
-  });
+const graphqlRequest = async (query, variables = {}) => {
+  try {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      credentials: "include",
+      body: JSON.stringify({ query, variables }),
+    });
 
-  return new Promise((resolve, reject) => {
-    socket.on("connect", () => resolve(socket));
-    socket.on("connect_error", (err) => reject(err));
-  });
+    const json = await res.json();
+
+    if (json.errors) {
+      const errorMsg = json.errors[0].message;
+
+      if (errorMsg === "Не авторизован" || errorMsg === "Unauthorized") {
+        triggerLogout(); 
+        throw new Error("Unauthorized");
+      }
+
+      throw new Error(errorMsg);
+    }
+
+    return json.data;
+  } catch (error) {
+    console.error("GraphQL Request Error:", error);
+    throw error;
+  }
 };
 
 export const login = async (username, password) => {
-  const res = await fetch(`${API_URL}/login`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    credentials: "include",
-    body: JSON.stringify({ username, password }),
-  });
-  if (!res.ok) throw new Error(await res.text());
-  const data = await res.json();
-  connectSocket();
-
-  return data;
-};
-
-export const logout = async () => {
-  const res = await fetch(`${API_URL}/logout`, {
-    method: "POST",
-    credentials: "include",
-  });
-  if (!res.ok) throw new Error(await res.text());
-  if (socket) socket.disconnect();
-  return res.json();
+  const query = `
+    mutation Login($username: String!, $password: String!) {
+      login(username: $username, password: $password) {
+        message
+        user { id username }
+      }
+    }
+  `;
+  const data = await graphqlRequest(query, { username, password });
+  return data.login;
 };
 
 export const register = async (username, password) => {
-  const res = await fetch(`${API_URL}/register`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ username, password }),
-    credentials: "include",
-  });
-  if (!res.ok) throw new Error(await res.text());
-  return res.json();
+  const query = `
+    mutation Register($username: String!, $password: String!) {
+      register(username: $username, password: $password) {
+        message
+        user { id username }
+      }
+    }
+  `;
+  const data = await graphqlRequest(query, { username, password });
+  return data.register;
 };
 
-export const fetchTasks = (status = "all") => {
-  console.log('fetch')
-  return new Promise((resolve) => {
-    socket.emit("getTasks", status);
-    socket.once("tasks", (tasks) => resolve(tasks));
-  });
+export const logout = async () => {
+  const query = `
+    mutation Logout {
+      logout
+    }
+  `;
+  const data = await graphqlRequest(query);
+  return data.logout;
 };
 
-export const updateTask = (id, updates) => {
-  return new Promise((resolve, reject) => {
-    socket.emit("updateTask", id, updates);
-    socket.once("taskUpdated", (task) => resolve(task));
-    socket.once("error", (err) => reject(err));
-  });
+export const fetchTasks = async (status = "all") => {
+  const query = `
+    query GetTasks($status: String) {
+      getTasks(status: $status) {
+        id
+        title
+        status
+        dueDate
+        attachments
+      }
+    }
+  `;
+  const data = await graphqlRequest(query, { status });
+  return data.getTasks;
 };
 
-export const deleteTask = (id) => {
-  return new Promise((resolve, reject) => {
-    socket.emit("deleteTask", id);
-    socket.once("taskDeleted", (deletedId) => resolve(deletedId));
-    socket.once("error", (err) => reject(err));
-  });
+export const createTask = async (taskData) => {
+  const query = `
+    mutation CreateTask($title: String!, $status: String!, $dueDate: String, $files: [FileInput]) {
+      createTask(title: $title, status: $status, dueDate: $dueDate, files: $files) {
+        id
+        title
+        status
+        dueDate
+        attachments
+      }
+    }
+  `;
+  const data = await graphqlRequest(query, taskData);
+  return data.createTask;
 };
 
-export const fetchTaskFiles = (taskId) => {
-  return new Promise((resolve, reject) => {
-    socket.emit("getFiles", taskId);
-    socket.once("files", (files) => resolve(files));
-    socket.once("error", (err) => reject(err));
-  });
+export const updateTask = async (id, updates) => {
+  const query = `
+    mutation UpdateTask($id: ID!, $title: String, $status: String, $dueDate: String) {
+      updateTask(id: $id, title: $title, status: $status, dueDate: $dueDate) {
+        id
+        title
+        status
+        dueDate
+        attachments
+      }
+    }
+  `;
+  const data = await graphqlRequest(query, { id, ...updates });
+  return data.updateTask;
 };
 
-export const deleteTaskFile = (taskId, filename) => {
-  return new Promise((resolve, reject) => {
-    socket.emit("deleteFile", taskId, filename);
-    socket.once("filesUpdated", ({ attachments }) => resolve(attachments));
-    socket.once("error", (err) => reject(err));
-  });
+export const deleteTask = async (id) => {
+  const query = `
+    mutation DeleteTask($id: ID!) {
+      deleteTask(id: $id)
+    }
+  `;
+  const data = await graphqlRequest(query, { id });
+  return data.deleteTask;
 };
 
-export const createTask = (taskData) => {
-  return new Promise((resolve, reject) => {
-    socket.emit("createTaskWithFiles", taskData);
-    socket.once("taskCreated", (task) => resolve(task));
-    socket.once("error", (err) => reject(err));
-  });
+export const fetchTaskFiles = async (taskId) => {
+  const query = `
+    query GetFiles($taskId: ID!) {
+      getTaskFiles(taskId: $taskId)
+    }
+  `;
+  const data = await graphqlRequest(query, { taskId });
+  return data.getTaskFiles;
 };
 
-export const addTaskFiles = (taskId, files) => {
-  return new Promise((resolve, reject) => {
-    socket.emit("addFilesToTask", taskId, files);
-    socket.once("filesUpdated", ({ attachments }) => resolve(attachments));
-    socket.once("error", (err) => reject(err));
-  });
+export const addTaskFiles = async (taskId, files) => {
+  const query = `
+    mutation AddFiles($taskId: ID!, $files: [FileInput]!) {
+      addFilesToTask(taskId: $taskId, files: $files) {
+        attachments
+      }
+    }
+  `;
+  const data = await graphqlRequest(query, { taskId, files });
+  return data.addFilesToTask.attachments;
+};
+
+export const deleteTaskFile = async (taskId, filename) => {
+  const query = `
+    mutation DeleteFile($taskId: ID!, $filename: String!) {
+      deleteFile(taskId: $taskId, filename: $filename) {
+        attachments
+      }
+    }
+  `;
+  const data = await graphqlRequest(query, { taskId, filename });
+  return data.deleteFile.attachments;
 };

@@ -2,9 +2,8 @@ import { useState, useEffect } from "react";
 import AuthPage from "./pages/AuthPage.jsx";
 import TasksPage from "./pages/TasksPage";
 import "./App.css";
-import {connectSocket} from './api.js'
 
-const API_URL = "http://localhost:3000";
+const GRAPHQL_URL = "http://localhost:3000/graphql";
 
 export default function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -13,12 +12,20 @@ export default function App() {
   useEffect(() => {
     const checkAuth = async () => {
       try {
-        const res = await fetch(`${API_URL}/me`, {
+        const res = await fetch(GRAPHQL_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ 
+            query: `query Me { me { id username } }` 
+          }),
           credentials: "include",
         });
-        if (res.ok) {
+
+        const json = await res.json();
+        if (json.data && json.data.me) {
           setIsAuthenticated(true);
-          connectSocket();
+        } else {
+          setIsAuthenticated(false);
         }
       } catch (err) {
         setIsAuthenticated(false);
@@ -27,6 +34,18 @@ export default function App() {
       }
     };
     checkAuth();
+  }, []);
+
+  useEffect(() => {
+    const handleLogoutEvent = () => {
+      setIsAuthenticated(false);
+    };
+
+    window.addEventListener("auth:logout", handleLogoutEvent);
+
+    return () => {
+      window.removeEventListener("auth:logout", handleLogoutEvent);
+    };
   }, []);
 
   if (loading) return <div>Loading...</div>;
